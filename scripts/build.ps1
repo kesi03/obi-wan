@@ -18,6 +18,8 @@ try {
   $env:PATH = "$shimDir;$env:PATH"
   $env:ZIG = $zig
   sh tools/build.sh ../firmware/obi-wan
+  python3 scripts/package.py
+  if ($LASTEXITCODE -ne 0) { throw "licence packaging failed" }
   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 } finally {
   Pop-Location

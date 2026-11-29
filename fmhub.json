@@ -1,0 +1,11 @@
+{
+  "what": "A clean-room OB-X-inspired analog polysynth for VIBE FM: twelve voices, three-way unison, sync, cross modulation, two- and four-pole filters, two ADSRs, 80 original patches and an FX rack.",
+  "author": "Kester Simm",
+  "kinds": [
+    "synth"
+  ],
+  "cheat": "https://github.com/kesi03/obi-wan/blob/main/obi-wan.cheat.html",
+  "image": "docs/card.png",
+  "color": "#5C6BC0",
+  "sounds": "none - all synthesised by two oscillators, noise and a multimode filter; no OB-Xd or OB-Xf code, presets or samples are used"
+}
