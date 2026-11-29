@@ -1,0 +1,4 @@
+sdk/build/
+tools/shim/python3.exe
+*.pyc
+__pycache__/

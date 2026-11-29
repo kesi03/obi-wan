@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OBI-WAN · Editor</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:18px; background:#05070C; color:#EAF2FF;
+         font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;
+         background-image:
+           radial-gradient(1px 1px at 8% 12%,rgba(255,255,255,.32),transparent),
+           radial-gradient(1px 1px at 22% 34%,rgba(255,255,255,.20),transparent),
+           radial-gradient(1px 1px at 41% 8%,rgba(255,255,255,.28),transparent),
+           radial-gradient(1px 1px at 63% 26%,rgba(255,255,255,.18),transparent),
+           radial-gradient(1px 1px at 78% 14%,rgba(255,255,255,.25),transparent),
+           radial-gradient(1px 1px at 92% 38%,rgba(255,255,255,.20),transparent),
+           radial-gradient(1px 1px at 14% 68%,rgba(255,255,255,.16),transparent),
+           radial-gradient(1px 1px at 88% 76%,rgba(255,255,255,.18),transparent),
+           radial-gradient(ellipse at 86% 0%,rgba(40,100,180,.20),transparent 55%),
+           repeating-linear-gradient(0deg,transparent 0 39px,rgba(242,193,78,.018) 39px 40px); }
+  .hero { display:flex; gap:18px; align-items:stretch; padding:16px 18px; border:1px solid #F2C14E;
+          border-radius:12px; background:linear-gradient(115deg,#0C1422 0%,#1A1824 52%,#07090E 100%);
+          position:relative; overflow:hidden; box-shadow:0 0 34px rgba(70,170,255,.10),inset 0 0 40px rgba(0,0,0,.35); }
+  .hero:after { content:""; position:absolute; inset:0; pointer-events:none;
+                background:radial-gradient(circle at 84% 16%,rgba(70,170,255,.16),transparent 42%); }
+  .brand { min-width:240px; position:relative; z-index:1; }
+  .brandline { display:flex; align-items:center; gap:12px; }
+  .saber { width:5px; height:34px; border-radius:3px; transform:rotate(13deg); flex:none;
+           background:linear-gradient(180deg,#EAF6FF 0%,#7CC6FF 30%,#2E8FE6 100%);
+           box-shadow:0 0 16px 3px rgba(70,170,255,.55),0 0 36px 8px rgba(70,170,255,.18); }
+  .brand h1 { margin:0; font-size:28px; letter-spacing:.18em; color:#F2C14E; }
+  .brand p { margin:6px 0 0; color:#8FA3BF; font-size:11px; letter-spacing:.12em; }
+  .device { margin-left:auto; width:480px; max-width:100%; position:relative; z-index:1; }
+  .device canvas { width:100%; height:auto; display:block; border:1px solid #34425A; border-radius:6px;
+                   background:#000; box-shadow:0 0 20px rgba(70,170,255,.14); }
+  .status { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .pill { padding:4px 10px; border:1px solid #34425A; border-radius:999px; font-size:11px;
+          color:#8FA3BF; background:rgba(5,7,12,.55); letter-spacing:.06em; }
+  .pill b { color:#F2C14E; font-weight:600; }
+  h2 { font-size:12px; letter-spacing:.20em; color:#F2C14E; margin:22px 0 10px;
+       padding-bottom:6px; border-bottom:1px solid rgba(242,193,78,.18); }
+  h2::before { content:""; display:inline-block; width:4px; height:11px; margin-right:9px;
+               vertical-align:-1px; background:#46AAFF; box-shadow:0 0 9px rgba(70,170,255,.75); }
+  .tabs { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+  .tabs button { background:#0C1422; color:#8FA3BF; border:1px solid #34425A; border-radius:6px;
+                 padding:6px 12px; cursor:pointer; font-size:11px; letter-spacing:.10em; }
+  .tabs button.on { background:#F2C14E; color:#07090E; border-color:#FFD778; font-weight:700;
+                    box-shadow:0 0 14px rgba(242,193,78,.25); }
+  .panel { border:1px solid #34425A; border-radius:10px; background:rgba(12,20,34,.82);
+           padding:14px; min-height:120px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); gap:10px; }
+  .ctl { display:grid; grid-template-columns:1fr auto; gap:4px 8px; align-items:center; }
+  .ctl label { grid-column:1/-1; color:#8FA3BF; font-size:11px; letter-spacing:.06em; text-transform:uppercase; }
+  .ctl output { color:#EAF2FF; font-variant-numeric:tabular-nums; font-size:12px; min-width:52px; text-align:right; }
+  input[type=range] { width:100%; accent-color:#F2C14E; }
+  select { grid-column:1/-1; width:100%; background:#05070C; color:#EAF2FF; border:1px solid #34425A;
+           border-radius:5px; padding:5px; }
+  .patches { display:grid; grid-template-columns:repeat(auto-fill,minmax(148px,1fr)); gap:6px; }
+  .patches button { text-align:left; background:#0C1422; color:#EAF2FF; border:1px solid #34425A;
+                    border-radius:6px; padding:7px 9px; cursor:pointer; font-size:12px; }
+  .patches button:hover { border-color:#46AAFF; }
+  .patches button.on { background:#F2C14E; color:#07090E; border-color:#FFD778; font-weight:700;
+                       box-shadow:0 0 14px rgba(242,193,78,.25); }
+  .patches small { display:block; color:#8FA3BF; font-size:10px; letter-spacing:.08em; }
+  .patches button.on small { color:#3A2400; }
+  .piano-wrap { padding:12px; }
+  .piano { position:relative; height:158px; display:flex; user-select:none; touch-action:none;
+           border-radius:8px; background:linear-gradient(#101827,#05070C); overflow:hidden; }
+  .key { position:relative; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .key.white { flex:1; margin:0 1px; border:1px solid #8A8B88; border-top:0; border-radius:0 0 7px 7px;
+               background:linear-gradient(180deg,#FAF7EF 0%,#EDE7D8 76%,#C6BFAE 100%);
+               box-shadow:inset 0 -7px 9px rgba(0,0,0,.16); }
+  .key.white span { position:absolute; bottom:9px; left:0; right:0; text-align:center;
+                    font-size:10px; color:#4B4A47; letter-spacing:.02em; pointer-events:none; }
+  .key.white.down { background:linear-gradient(180deg,#D9EEFF 0%,#8CCBF6 100%);
+                    box-shadow:inset 0 0 16px rgba(46,143,230,.35); }
+  .key.black { position:absolute; top:0; height:62%; z-index:2; border:1px solid #04060A;
+               border-radius:0 0 5px 5px;
+               background:linear-gradient(180deg,#313B4C 0%,#141A24 66%,#05070B 100%);
+               box-shadow:0 5px 7px rgba(0,0,0,.65),inset 0 -3px 4px rgba(255,255,255,.07); }
+  .key.black::after { content:attr(data-label); position:absolute; bottom:6px; left:0; right:0;
+                      text-align:center; font-size:9px; color:#8193AE; pointer-events:none; }
+  .key.black.down { background:linear-gradient(180deg,#2E7FC4 0%,#124D78 100%);
+                    box-shadow:0 3px 5px rgba(0,0,0,.5),inset 0 0 12px rgba(70,170,255,.4); }
+  .note { color:#71839C; font-size:11px; margin-top:9px; }
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="brand">
+    <div class="brandline"><span class="saber" aria-hidden="true"></span><h1>OBI-WAN</h1></div>
+    <p>CLEAN-ROOM ANALOG · 80 ORIGINAL PATCHES · JEDI EDITION</p>
+    <div class="status">
+      <span class="pill">PATCH <b id="patch-no">01</b></span>
+      <span class="pill">NAME <b id="patch-name">—</b></span>
+      <span class="pill">CAT <b id="patch-cat">—</b></span>
+      <span class="pill">VOICES <b id="voices">0</b></span>
+      <span class="pill">PAGE <b id="page">SOUND</b></span>
+    </div>
+  </div>
+  <div class="device">
+    <canvas id="screen" width="480" height="320"></canvas>
+  </div>
+</div>
+
+<h2>PATCH BANK</h2>
+<div class="patches" id="patches"></div>
+
+<h2>PARAMETERS</h2>
+<div class="tabs" id="tabs"></div>
+<div class="panel"><div class="grid" id="controls"></div></div>
+
+<h2>KEYBOARD</h2>
+<div class="panel piano-wrap"><div class="piano" id="keys"></div>
+  <div class="note">Play with the mouse or touch. Drag across the keys for a glissando; hardware keys and MIDI still work. The firmware is fully playable without this page.</div>
+</div>
+
+<script src="vibe-editor.js"></script>
+<script src="patches.generated.js"></script>
+<script>
+(async () => {
+  await vibe.ready;
+  const $ = (id) => document.getElementById(id);
+  const patchParam = vibe.byId('patch');
+  // The generated list is authoritative: hosts may cap parameter-menu choices,
+  // but the Editor's patch grid must always show the whole bank.
+  const bank = (window.OBI_WAN_PATCHES && window.OBI_WAN_PATCHES.length)
+    ? window.OBI_WAN_PATCHES
+    : (patchParam && patchParam.choices ? patchParam.choices.map(n => ({ name: n, cat: '' })) : []);
+  const patchNames = bank.map(p => p.name);
+  const cats = bank.map(p => p.cat);
+  const controls = [];
+  let activeTab = null;
+
+  const values = () => vibe.values;
+
+  function fmt(p, v) {
+    if (p.choices && p.choices.length) return p.choices[Math.max(0, Math.min(p.choices.length - 1, Math.round(v)))];
+    return Number(v).toFixed(2) + (p.unit ? ' ' + p.unit : '');
+  }
+
+  const tabs = $('tabs');
+  const groups = [];
+  for (const p of vibe.params) {
+    const g = (p.group || 'A · SOUND').split('·').map(s => s.trim());
+    const tab = (g[0] || 'A').charAt(0).toUpperCase();
+    if (!groups.includes(tab)) groups.push(tab);
+  }
+  for (const tab of groups) {
+    const b = document.createElement('button');
+    b.textContent = tab;
+    b.onclick = () => { activeTab = tab; renderControls(); };
+    tabs.append(b);
+  }
+  if (groups.length) activeTab = groups[0];
+
+  function renderControls() {
+    [...tabs.children].forEach(b => b.classList.toggle('on', b.textContent === activeTab));
+    const host = $('controls'); host.replaceChildren(); controls.length = 0;
+    for (const p of vibe.params) {
+      const g = (p.group || 'A · SOUND').split('·').map(s => s.trim());
+      const tab = (g[0] || 'A').charAt(0).toUpperCase();
+      if (tab !== activeTab) continue;
+      const wrap = document.createElement('div'); wrap.className = 'ctl';
+      const label = document.createElement('label'); label.textContent = p.name;
+      const out = document.createElement('output');
+      let input;
+      if (p.choices && p.choices.length) {
+        input = document.createElement('select');
+        p.choices.forEach((name, k) => input.add(new Option(name, k)));
+        input.onchange = () => vibe.set(p.i, Number(input.value));
+      } else {
+        input = document.createElement('input');
+        input.type = 'range'; input.min = '0'; input.max = '1000'; input.step = '1';
+        input.oninput = () => vibe.set(p.i, p.min + Number(input.value) / 1000 * (p.max - p.min));
+      }
+      input.ondblclick = () => vibe.set(p.i, p.def);
+      wrap.append(label, input, out); host.append(wrap);
+      controls.push({ p, input, out });
+    }
+    updateValues(values());
+  }
+
+  function updateValues(vs) {
+    for (const { p, input, out } of controls) {
+      const v = vs[p.i];
+      if (p.choices && p.choices.length) input.value = String(Math.round(v));
+      else if (document.activeElement !== input) input.value = String(Math.max(0, Math.min(1000, Math.round((v - p.min) / (p.max - p.min) * 1000))));
+      out.textContent = fmt(p, v);
+    }
+    if (patchParam) {
+      const idx = Math.max(0, Math.min(patchNames.length - 1, Math.round(vs[patchParam.i])));
+      $('patch-no').textContent = String(idx + 1).padStart(2, '0');
+      $('patch-name').textContent = patchNames[idx] || '—';
+      $('patch-cat').textContent = cats[idx] || '—';
+      [...$('patches').children].forEach((b, i) => b.classList.toggle('on', i === idx));
+    }
+  }
+  vibe.onValues(updateValues);
+
+  patchNames.forEach((name, i) => {
+    const b = document.createElement('button');
+    const num = document.createElement('span');
+    num.textContent = String(i + 1).padStart(2, '0') + ' · ' + name;
+    const sub = document.createElement('small');
+    sub.textContent = 'LOAD PATCH';
+    b.append(num, sub);
+    b.onclick = () => vibe.send(new Uint8Array([0x50, i & 255]));
+    $('patches').append(b);
+  });
+  renderControls();
+
+  const names = ['BASS','BRASS','PAD','LEAD','KEYS','STRING','OTHER'];
+  vibe.onData((bytes) => {
+    if (!bytes || bytes.length < 6 || bytes[0] !== 0x4F) return;
+    cats[bytes[1]] = names[bytes[2]] || 'OTHER';
+    $('patch-no').textContent = String(bytes[1] + 1).padStart(2, '0');
+    if (patchNames[bytes[1]]) $('patch-name').textContent = patchNames[bytes[1]];
+    $('patch-cat').textContent = cats[bytes[1]] || '—';
+    $('voices').textContent = String(bytes[3]);
+    $('page').textContent = ['SOUND','ENV','LFO','FX','BANK','HELP'][bytes[4]] || 'SOUND';
+  });
+
+  const canvas = $('screen');
+  vibe.onFrame((fb) => vibe.paint(canvas, fb));
+
+  // Two-octave piano: C3..B4. White keys share the row; black keys overlap
+  // the boundaries, as on a real instrument.
+  const NOTE_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+  const BLACK = [1, 3, 6, 8, 10];
+  const nameOf = (n) => NOTE_NAMES[n % 12] + (Math.floor(n / 12) - 1);
+  const isBlack = (n) => BLACK.includes(n % 12);
+  const FIRST = 48, LAST = 72;
+  const whiteCount = Array.from({ length: LAST - FIRST }, (_, i) => FIRST + i).filter(n => !isBlack(n)).length;
+  const whitePct = 100 / whiteCount;
+  const blackPct = whitePct * 0.62;
+  const piano = $('keys');
+  let whites = 0;
+  for (let n = FIRST; n < LAST; n++) {
+    const key = document.createElement('div');
+    key.className = 'key ' + (isBlack(n) ? 'black' : 'white');
+    key.dataset.note = String(n);
+    if (isBlack(n)) {
+      key.dataset.label = nameOf(n);
+      key.style.left = 'calc(' + (whites * whitePct) + '% - ' + (blackPct / 2) + '%)';
+      key.style.width = blackPct + '%';
+      key.title = nameOf(n);
+    } else {
+      const label = document.createElement('span');
+      label.textContent = nameOf(n);
+      key.append(label);
+      whites++;
+    }
+    piano.append(key);
+  }
+
+  const held = new Map(); // pointerId -> note
+  function press(pointerId, note) {
+    if (held.get(pointerId) === note) return;
+    release(pointerId);
+    held.set(pointerId, note);
+    const key = piano.querySelector('[data-note="' + note + '"]');
+    if (key) key.classList.add('down');
+    vibe.note(note, 0.85);
+  }
+  function release(pointerId) {
+    if (!held.has(pointerId)) return;
+    const note = held.get(pointerId);
+    const key = piano.querySelector('[data-note="' + note + '"]');
+    if (key) key.classList.remove('down');
+    held.delete(pointerId);
+    vibe.note(note, 0);
+  }
+  const keyAt = (x, y) => {
+    const el = document.elementFromPoint(x, y);
+    return el && el.closest ? el.closest('.key') : null;
+  };
+  piano.addEventListener('pointerdown', (e) => {
+    const key = keyAt(e.clientX, e.clientY);
+    if (!key || !piano.contains(key)) return;
+    e.preventDefault();
+    if (key.setPointerCapture) key.setPointerCapture(e.pointerId);
+    press(e.pointerId, Number(key.dataset.note));
+  });
+  piano.addEventListener('pointermove', (e) => {
+    if (!held.has(e.pointerId)) return;
+    const key = keyAt(e.clientX, e.clientY);
+    if (key && piano.contains(key)) press(e.pointerId, Number(key.dataset.note));
+  });
+  const end = (e) => release(e.pointerId);
+  piano.addEventListener('pointerup', end);
+  piano.addEventListener('pointercancel', end);
+  window.addEventListener('pointerup', end);
+  window.addEventListener('blur', () => { for (const id of [...held.keys()]) release(id); });
+  piano.addEventListener('contextmenu', (e) => e.preventDefault());
+})();
+</script>
+</body>
+</html>

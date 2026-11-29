@@ -1,0 +1,17 @@
+OBI-WAN
+Copyright 2026 keste
+SPDX-License-Identifier: Apache-2.0
+
+This product includes the VIBE FM SDK, Copyright 2026 Sven Trogus (zvenson),
+licensed under the Apache License, Version 2.0. See sdk/LICENSE and sdk/NOTICE.
+
+The post-FX rack in firmware/obi-wan/fx.c and fx.h is adapted from the
+bar-fly post-FX rack, Copyright 2026 keste, Apache-2.0. It is a clean-room
+implementation: saturation, compressor, EQ, auto-wah, phaser, chorus, tremolo,
+auto-pan, dual-rotor Leslie, tape/ping-pong delay, Schroeder reverb, bitcrush,
+tone and limiter. No third-party plugin DSP was copied.
+
+The sound engine, patch bank, icon and Editor page are original works written
+for this firmware. OB-Xd and OB-Xf are separate synthesizer projects; this
+firmware is unaffiliated with them, contains no source code from either, and
+ships no presets copied from either.

@@ -1,0 +1,63 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Set up Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install Zig 0.13.0
+        shell: bash
+        run: |
+          curl -fsSLo zig.tar.xz https://ziglang.org/download/0.13.0/zig-linux-x86_64-0.13.0.tar.xz
+          tar -xf zig.tar.xz
+          echo "$GITHUB_WORKSPACE/zig-linux-x86_64-0.13.0" >> "$GITHUB_PATH"
+
+      - name: Regenerate patch header and icon
+        shell: bash
+        run: |
+          python tools/make_patches.py
+          python tools/make_icon.py
+
+      - name: Fetch VIBE FM SDK
+        shell: bash
+        run: sh scripts/fetch-sdk.sh
+
+      - name: Build firmware
+        shell: bash
+        run: sh sdk/tools/build.sh ../firmware/obi-wan
+
+      - name: Validate firmware
+        shell: bash
+        run: node sdk/tools/vibe-check.mjs sdk/build/obi-wan.wasm --manifest firmware/obi-wan/firmware.json --seconds 5
+
+      - name: Render scripted audio and display
+        shell: bash
+        run: |
+          mkdir -p sdk/build/obi-wan-test
+          node sdk/tools/wasmtest.mjs sdk/build/obi-wan.wasm \
+            firmware/obi-wan/wasmtest.json sdk/build/obi-wan-test
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: obi-wan
+          path: |
+            sdk/build/obi-wan.zip
+            sdk/build/obi-wan.wasm
